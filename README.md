@@ -2,6 +2,8 @@
 
 A responsive mock trading dashboard built with Angular 22 (standalone components, zoneless change detection, signals). It shows an account balance with a routed deposit flow, a persisted deposit history and an infinitely scrolling space-news feed.
 
+**Live demo:** https://trading-dashboard-argibat.vercel.app
+
 > The user and all account data are mocked; no real money or authentication is involved.
 
 ## Run
