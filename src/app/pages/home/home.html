@@ -1,0 +1,33 @@
+@let compact = isCompact();
+<div class="home">
+  <app-header
+    class="home__header"
+    [showMenuButton]="compact"
+    [menuOpen]="newsOpen()"
+    (menuToggle)="toggleNews()"
+  />
+
+  <main class="home__main">
+    <app-my-account class="home__account" />
+    <app-deposit-history class="home__history" />
+  </main>
+
+  @if (compact && newsOpen()) {
+    <div class="home__backdrop" aria-hidden="true" (click)="closeNews()"></div>
+  }
+
+  <aside
+    #newsPanel
+    id="news-panel"
+    class="home__news"
+    tabindex="-1"
+    aria-label="News"
+    [class.home__news--open]="newsOpen()"
+    [attr.inert]="compact && !newsOpen() ? '' : null"
+  >
+    <app-news-widget [closable]="compact" (closed)="closeNews()" />
+  </aside>
+</div>
+
+<!-- Routed modals (e.g. /deposit) render here, above the dashboard. -->
+<router-outlet />

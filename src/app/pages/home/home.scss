@@ -1,0 +1,105 @@
+// Desktop: full-viewport grid; only the history and news widgets scroll internally.
+.home {
+  display: grid;
+  grid-template:
+    'header  header' auto
+    'main    news' minmax(0, 1fr)
+    / minmax(0, 3fr) minmax(20rem, 2fr);
+  gap: var(--gap);
+  height: 100dvh;
+  padding: var(--gap);
+}
+
+.home__header {
+  grid-area: header;
+}
+
+.home__main {
+  grid-area: main;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.home__news {
+  grid-area: news;
+  display: flex;
+  min-height: 0;
+
+  // Receives focus programmatically when the side menu opens; its content shows the focus ring.
+  &:focus {
+    outline: none;
+  }
+
+  app-news-widget {
+    flex: 1;
+  }
+}
+
+.home__backdrop {
+  display: none;
+}
+
+// Tablet/mobile: stacked layout; News becomes an off-canvas side menu.
+@media (max-width: 1023.98px) {
+  .home {
+    grid-template: 'header' auto 'main' auto / minmax(0, 1fr);
+    align-content: start;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .home__header {
+    position: sticky;
+    top: var(--gap);
+    z-index: 10;
+  }
+
+  .home__main {
+    grid-template-rows: auto auto;
+    align-content: start;
+  }
+
+  .home__history {
+    max-height: 70dvh;
+  }
+
+  .home__news {
+    grid-area: auto;
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 30;
+    width: min(26rem, 88vw);
+    padding: var(--gap);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+
+    &--open {
+      transform: none;
+    }
+  }
+
+  .home__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgb(4 10 20 / 0.55);
+    animation: fade-in 0.2s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__news,
+  .home__backdrop {
+    transition: none;
+    animation: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

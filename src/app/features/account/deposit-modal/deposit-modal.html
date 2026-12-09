@@ -1,0 +1,97 @@
+<dialog
+  #dialog
+  class="dialog"
+  aria-labelledby="deposit-title"
+  (cancel)="onCancel($event)"
+  (click)="onDialogClick($event)"
+>
+  <form class="dialog__body" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <header class="dialog__header">
+      <h2 id="deposit-title">Deposit funds</h2>
+      <button type="button" class="icon-btn" aria-label="Close deposit dialog" (click)="close()">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    @let amount = form.controls.amount;
+    <div class="field">
+      <label for="deposit-amount">Amount (EUR)</label>
+      <input
+        id="deposit-amount"
+        type="number"
+        inputmode="decimal"
+        placeholder="0.00"
+        formControlName="amount"
+        [min]="limits.minAmount"
+        [max]="limits.maxAmount"
+        step="0.01"
+        autofocus
+        [attr.aria-invalid]="showErrors(amount)"
+        aria-describedby="deposit-amount-hint deposit-amount-error"
+      />
+      <small id="deposit-amount-hint" class="field__hint">Up to €10,000 per deposit.</small>
+      <small id="deposit-amount-error" class="field__error" aria-live="polite">
+        @if (showErrors(amount)) {
+          @if (amount.hasError('required')) {
+            Please enter an amount.
+          } @else if (amount.hasError('min')) {
+            The minimum deposit is €0.01.
+          } @else if (amount.hasError('max')) {
+            The maximum deposit is €10,000.
+          } @else if (amount.hasError('maxDecimals')) {
+            Use at most two decimal places.
+          }
+        }
+      </small>
+    </div>
+
+    @let method = form.controls.method;
+    <div class="field">
+      <label for="deposit-method">Deposit method</label>
+      <select
+        id="deposit-method"
+        formControlName="method"
+        [attr.aria-invalid]="showErrors(method)"
+        aria-describedby="deposit-method-error"
+      >
+        <option [ngValue]="null" disabled>Select a method</option>
+        @for (option of methods; track option.value) {
+          <option [ngValue]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <small id="deposit-method-error" class="field__error" aria-live="polite">
+        @if (showErrors(method)) {
+          Please choose a deposit method.
+        }
+      </small>
+    </div>
+
+    @let notes = form.controls.notes;
+    <div class="field">
+      <label for="deposit-notes">Notes <span class="field__optional">(optional)</span></label>
+      <textarea
+        id="deposit-notes"
+        rows="4"
+        formControlName="notes"
+        [maxLength]="limits.maxNotes"
+        [attr.aria-invalid]="showErrors(notes)"
+        aria-describedby="deposit-notes-count"
+      ></textarea>
+      <small id="deposit-notes-count" class="field__hint field__counter">
+        {{ notesLength() }} / {{ limits.maxNotes }}
+      </small>
+    </div>
+
+    <footer class="dialog__footer">
+      <button type="button" class="btn btn--ghost" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn--primary">Deposit</button>
+    </footer>
+  </form>
+</dialog>

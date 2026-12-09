@@ -1,0 +1,73 @@
+<header class="news__header">
+  <h2 id="news-title" class="card__title">News</h2>
+
+  <label class="news__sort">
+    <span class="visually-hidden">Sort news by date</span>
+    <select (change)="onSortChange($event)">
+      @for (option of sortOptions; track option.value) {
+        <option [value]="option.value" [selected]="option.value === store.sortOrder()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </label>
+
+  @if (closable()) {
+    <button type="button" class="icon-btn" aria-label="Close news" (click)="closed.emit()">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  }
+</header>
+
+<div #scroller class="card__scroll" tabindex="0" [attr.aria-busy]="store.loading()">
+  <ul class="news__list">
+    @for (article of store.articles(); track article.id) {
+      <li>
+        <a class="article" [href]="article.url" target="_blank" rel="noopener noreferrer">
+          @if (article.imageUrl) {
+            <img class="article__image" [src]="article.imageUrl" alt="" loading="lazy" />
+          }
+          <div class="article__content">
+            <h3 class="article__title">{{ article.title }}</h3>
+            <p class="article__meta">
+              <span>{{ article.source }}</span>
+              <span aria-hidden="true">·</span>
+              <time [attr.datetime]="article.publishedAt">
+                {{ article.publishedAt | date: 'MMM d, y, HH:mm' }}
+              </time>
+            </p>
+          </div>
+        </a>
+      </li>
+    }
+  </ul>
+
+  @if (store.loading()) {
+    <p class="news__status" role="status">
+      <span class="spinner" aria-hidden="true"></span> Loading articles…
+    </p>
+  } @else if (store.error(); as error) {
+    <div class="news__status" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="btn btn--ghost" (click)="store.retry()">Retry</button>
+    </div>
+  } @else if (store.hasMore()) {
+    <div
+      class="news__sentinel"
+      appInfiniteScroll
+      [scrollRoot]="scroller"
+      (scrolled)="store.loadMore()"
+    ></div>
+  } @else if (store.articles().length) {
+    <p class="news__status">You're all caught up.</p>
+  } @else {
+    <p class="empty">No articles available.</p>
+  }
+</div>
